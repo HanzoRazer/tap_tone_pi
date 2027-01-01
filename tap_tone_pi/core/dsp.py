@@ -24,7 +24,8 @@ from scipy.signal import csd, welch
 
 
 # Provenance constants for reproducibility audit trail
-DSP_ALGO_VERSION = "1.0.0"
+# 1.1.0: coherence and |H| no longer depend on recording level
+DSP_ALGO_VERSION = "1.1.0"
 DSP_ALGO_ID = "phase2_transfer_coherence"
 
 WindowName = Literal["hann", "hamming", "blackman", "boxcar"]
@@ -64,31 +65,19 @@ class TFResult:
     n_averages: int = 1  # number of spectral averages
 
 
-def _adaptive_epsilon(data: np.ndarray, min_eps: float | None = None) -> float:
+def _ratio_or_zero(numerator: np.ndarray, denominator: np.ndarray) -> np.ndarray:
+    """Divide, returning 0 where the denominator is exactly zero (silence).
+
+    Nothing is added to the denominator. Spectral densities scale with the
+    square of signal level, so any added constant biases quiet recordings:
+    the reading would depend on how loud the tap was.
     """
-    Compute adaptive epsilon for numerical stability (C4 fix).
-
-    Instead of hardcoded 1e-18, we scale epsilon to the data magnitude
-    and dtype precision. This prevents both:
-    - Numerical instability (eps too small for data)
-    - Unnecessary clipping (eps too large)
-
-    Args:
-        data: Array used in denominator (e.g., Pxx for H = Pxy/Pxx)
-        min_eps: Optional minimum epsilon (uses dtype eps if None)
-
-    Returns:
-        Adaptive epsilon value
-    """
-    dtype_eps = (
-        np.finfo(data.dtype).eps if np.issubdtype(data.dtype, np.floating) else 1e-7
+    return np.divide(
+        numerator,
+        denominator,
+        out=np.zeros_like(numerator),
+        where=denominator > 0,
     )
-    min_eps = min_eps if min_eps is not None else dtype_eps  # type: ignore[assignment]
-
-    # Scale to ~10 orders of magnitude below data maximum
-    data_scale = np.abs(data).max() * 1e-10 if data.size > 0 else dtype_eps
-
-    return float(max(min_eps, data_scale))
 
 
 def transfer_magnitude_uncertainty_from_coherence(
@@ -290,15 +279,16 @@ def compute_transfer_and_coherence(
         scaling="density",
     )
 
-    # C4 fix: Adaptive epsilon instead of hardcoded 1e-18
-    eps_pxx = _adaptive_epsilon(Pxx)
-    eps_product = _adaptive_epsilon(Pxx * Pyy)
+    # float64 so the product of two small densities cannot underflow
+    Pxx = Pxx.astype(np.float64)
+    Pyy = Pyy.astype(np.float64)
+    Pxy = Pxy.astype(np.complex128)
 
     # Transfer function (roving/reference)
-    H = Pxy / (Pxx + eps_pxx)
+    H = _ratio_or_zero(Pxy, Pxx)
 
     # Coherence gamma^2 = |Pxy|^2 / (Pxx * Pyy)
-    coh = (np.abs(Pxy) ** 2) / ((Pxx * Pyy) + eps_product)
+    coh = _ratio_or_zero(np.abs(Pxy) ** 2, Pxx * Pyy)
     coh = np.clip(coh, 0.0, 1.0)  # Coherence must be in [0, 1]
 
     # Band limit

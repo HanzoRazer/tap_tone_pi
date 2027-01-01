@@ -9,7 +9,8 @@ import scipy
 from scipy.signal import csd, welch
 
 # Provenance constants for reproducibility audit trail
-DSP_ALGO_VERSION = "1.0.0"
+# 1.1.0: coherence and |H| no longer depend on recording level
+DSP_ALGO_VERSION = "1.1.0"
 DSP_ALGO_ID = "phase2_transfer_coherence"
 
 WindowName = Literal["hann", "hamming", "blackman", "boxcar"]
@@ -34,6 +35,21 @@ class TFResult:
     coherence: np.ndarray  # gamma^2
     pxx: np.ndarray  # ref PSD
     pyy: np.ndarray  # rov PSD
+
+
+def _ratio_or_zero(numerator: np.ndarray, denominator: np.ndarray) -> np.ndarray:
+    """Divide, returning 0 where the denominator is exactly zero (silence).
+
+    Nothing is added to the denominator. Spectral densities scale with the
+    square of signal level, so any added constant biases quiet recordings:
+    the reading would depend on how loud the tap was.
+    """
+    return np.divide(
+        numerator,
+        denominator,
+        out=np.zeros_like(numerator),
+        where=denominator > 0,
+    )
 
 
 def compute_transfer_and_coherence(
@@ -83,12 +99,17 @@ def compute_transfer_and_coherence(
         scaling="density",
     )
 
+    # float64 so the product of two small densities cannot underflow
+    Pxx = Pxx.astype(np.float64)
+    Pyy = Pyy.astype(np.float64)
+    Pxy = Pxy.astype(np.complex128)
+
     # Transfer function (roving/reference)
-    eps = 1e-18
-    H = Pxy / (Pxx + eps)
+    H = _ratio_or_zero(Pxy, Pxx)
 
     # Coherence gamma^2 = |Pxy|^2 / (Pxx * Pyy)
-    coh = (np.abs(Pxy) ** 2) / ((Pxx * Pyy) + eps)
+    coh = _ratio_or_zero(np.abs(Pxy) ** 2, Pxx * Pyy)
+    coh = np.clip(coh, 0.0, 1.0)
 
     # Band limit
     mask = (f >= fmin_hz) & (f <= fmax_hz)
