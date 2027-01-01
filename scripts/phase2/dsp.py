@@ -43,6 +43,8 @@ def _ratio_or_zero(numerator: np.ndarray, denominator: np.ndarray) -> np.ndarray
     Nothing is added to the denominator. Spectral densities scale with the
     square of signal level, so any added constant biases quiet recordings:
     the reading would depend on how loud the tap was.
+
+    A 0 returned this way means "no signal to judge", not a measured zero.
     """
     return np.divide(
         numerator,
