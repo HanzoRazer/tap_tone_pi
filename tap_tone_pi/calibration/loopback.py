@@ -216,11 +216,19 @@ def compute_frequency_response(
 
     # Compute transfer function
     # H(f) = Pxy(f) / Pxx(f)
-    eps = 1e-10  # Avoid division by zero
-    transfer_function = csd_result / (psd_ref + eps)
+    # Nothing is added to the denominator: a constant there would make the
+    # response depend on signal level. Bins with no reference energy stay 0,
+    # meaning "no signal to judge", not a measured zero.
+    transfer_function = np.divide(
+        csd_result,
+        psd_ref,
+        out=np.zeros_like(csd_result),
+        where=psd_ref > 0,
+    )
 
     # Magnitude in dB (relative)
-    magnitude_db = 20 * np.log10(np.abs(transfer_function) + eps)
+    # The floor keeps log10 finite; it caps at -200 dB, far below any real reading
+    magnitude_db = 20 * np.log10(np.abs(transfer_function) + 1e-10)
 
     # Phase in degrees
     phase_deg = np.angle(transfer_function, deg=True)
