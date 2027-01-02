@@ -188,9 +188,6 @@ class TestTransferFunction:
 class TestCoherence:
     """Tests for coherence calculation."""
 
-    @pytest.mark.xfail(
-        reason="Known issue: adaptive epsilon too large for PSD products (see #coherence-bug)"
-    )
     def test_identical_signals_high_coherence(self, rng, sample_rate):
         """Identical signals should have coherence near 1.0."""
         # Use longer signal for stable coherence estimation

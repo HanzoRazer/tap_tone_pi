@@ -46,6 +46,23 @@ def compute_fft(
     return frequencies, magnitudes
 
 
+def _ratio_or_zero(numerator: np.ndarray, denominator: np.ndarray) -> np.ndarray:
+    """Divide, returning 0 where the denominator is exactly zero (silence).
+
+    Nothing is added to the denominator. Spectral densities scale with the
+    square of signal level, so any added constant biases quiet recordings:
+    the reading would depend on how loud the tap was.
+
+    A 0 returned this way means "no signal to judge", not a measured zero.
+    """
+    return np.divide(
+        numerator,
+        denominator,
+        out=np.zeros_like(numerator),
+        where=denominator > 0,
+    )
+
+
 def compute_transfer_function(
     input_signal: np.ndarray,
     output_signal: np.ndarray,
@@ -83,13 +100,18 @@ def compute_transfer_function(
         input_signal, output_signal, fs=sample_rate, nperseg=nperseg, noverlap=noverlap
     )
 
+    # float64 so the product of two small densities cannot underflow
+    Pxx = Pxx.astype(np.float64)
+    Pyy = Pyy.astype(np.float64)
+    Pxy = Pxy.astype(np.complex128)
+
     # Transfer function H(f) = Pxy / Pxx
-    H = Pxy / (Pxx + 1e-10)  # Add small value to avoid division by zero
+    H = _ratio_or_zero(Pxy, Pxx)
     H_mag = np.abs(H)
     H_phase = np.angle(H, deg=True)
 
     # Coherence = |Pxy|^2 / (Pxx * Pyy)
-    coherence = np.abs(Pxy) ** 2 / ((Pxx * Pyy) + 1e-10)
+    coherence = _ratio_or_zero(np.abs(Pxy) ** 2, Pxx * Pyy)
     coherence = np.clip(coherence, 0, 1)
 
     return f, H_mag, coherence, H_phase
