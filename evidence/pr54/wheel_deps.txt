@@ -1,0 +1,1 @@
+Requires: jsonschema, matplotlib, numpy, PyQt6, pyserial, scipy, sounddevice

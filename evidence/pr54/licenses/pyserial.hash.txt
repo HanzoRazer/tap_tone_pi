@@ -1,0 +1,1 @@
+db31c89d31abf3a6bbeeb2759a3639a8e50879c22a6c623d73c9491b49b68c14  pyserial.LICENSE.txt

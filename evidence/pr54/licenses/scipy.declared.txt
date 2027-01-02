@@ -1,0 +1,2 @@
+License: Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers. [first line only]
+Classifier: License :: OSI Approved :: BSD License

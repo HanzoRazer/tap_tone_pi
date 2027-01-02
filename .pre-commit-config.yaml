@@ -23,9 +23,9 @@ repos:
       # archived patch silently invalidates the digest that identifies it - and
       # in a diff, trailing whitespace on a context line is significant.
       - id: trailing-whitespace
-        exclude: ^docs/reference/acquisition/
+        exclude: ^(docs/reference/acquisition/|evidence/pr54/licenses/.*\.LICENSE\.txt$)
       - id: end-of-file-fixer
-        exclude: ^docs/reference/acquisition/
+        exclude: ^(docs/reference/acquisition/|evidence/pr54/licenses/.*\.LICENSE\.txt$)
       - id: check-yaml
         exclude: ^\.github/workflows/schema-registry-guard\.yml$
       - id: check-json
