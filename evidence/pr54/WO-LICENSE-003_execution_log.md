@@ -56,3 +56,20 @@ or no file was found. It does not assert a licensing problem.
 - **Instance 1:** PR #54 said wheels omit the GUI, based on `pyproject.toml`.
   Building confirmed this for the PyQt6 GUI and showed that a Tkinter GUI ships.
 - **Build the detector when:** two more, unlike instances have been recorded.
+
+## Acceptance checks (run at `0272c35`, in the order's sequence)
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | `wheel_contents.txt` exists and is not empty | PASS |
+| 2 | `gui_in_wheel.txt` exists | PASS |
+| 3 | `gui_in_wheel.txt` has zero lines | PASS |
+| 4 | `wheel_deps.txt` exists | PASS |
+| 5 | `wheel_freeze.txt` exists | PASS |
+| 6 | `pyqt6_in_wheel_deps.txt` exists | PASS |
+| 7 | `PyQt6.summary.md` exists | PASS |
+| 8 | `review-2027-01-01.md` exists | **FAIL**: review text not supplied |
+| 9 | PR body has the Residual Risk heading | **FAIL**: same cause |
+| 10 | No Low / Medium / High labels in the PR body | PASS |
+| 11 | PR body has the HOLD notice | PASS |
+| 12 | WO-LICENSE-002 scope names the added categories | PASS |
