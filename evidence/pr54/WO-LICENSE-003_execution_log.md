@@ -8,8 +8,8 @@ from commit `96b4fff`. No licensing opinion is given here.
 | 1. Wheel build and inspection | Done |
 | 2. License verification, seven primary dependencies | Done |
 | 3. Expand WO-LICENSE-002 scope | Done |
-| 4. Translate review tags | Blocked in part: the review text is needed to map its Medium findings. Claims in the PR and the order are tagged from evidence |
-| 5. Record the review and residual risk | Blocked: the review text was not supplied and is not on PR #54 |
+| 4. Translate review tags | Partly done: pass 2's three residual items are mapped below. Mapping each Medium finding needs the full review texts |
+| 5. Record the reviews and residual risk | Partly done: pass 2's residual risk statement is in the PR body. The full text of pass 1 and pass 2 has not been supplied |
 | 6. Merge hold | Done: `do-not-merge` label and notice in the PR body. `main` has no branch protection, so nothing technically prevents a merge |
 | Detector seed in `trustworthy-ai-catalog` | Blocked: catalog not located. Entry drafted below |
 
@@ -57,6 +57,21 @@ or no file was found. It does not assert a licensing problem.
   Building confirmed this for the PyQt6 GUI and showed that a Tkinter GUI ships.
 - **Build the detector when:** two more, unlike instances have been recorded.
 
+## Pass 2 residual risk
+
+Two review passes are reported for 2027-01-01. Pass 2's statement, as supplied:
+
+> Lines 17–30 should not be treated as a completed legal determination. Lines 20–23 should be revalidated against final packaging artifacts, and the audit scope may need to include build/system dependencies explicitly.
+
+The line numbers are read as referring to the WO-LICENSE-002 order at `96b4fff`,
+where lines 20–23 are the import and wheel claims.
+
+| Item | Was | Now | Basis |
+| --- | --- | --- | --- |
+| Lines 20–23 against packaging artifacts | PROPOSED | CONFIRMED for the wheel | Task 1. The PyInstaller application from `build_analyzer.py` was not built or inspected |
+| Build/system dependencies in audit scope | PROPOSED | CONFIRMED | Task 3: scope items 3–6 of WO-LICENSE-002. The scope is expanded; that audit has not been done |
+| Lines 17–30 as a legal determination | NEEDS_COUNSEL | NEEDS_COUNSEL | Needs a licensing opinion. The factual statements within the range carry their own tags |
+
 ## Acceptance checks (run at `0272c35`, in the order's sequence)
 
 | # | Check | Result |
@@ -73,3 +88,7 @@ or no file was found. It does not assert a licensing problem.
 | 10 | No Low / Medium / High labels in the PR body | PASS |
 | 11 | PR body has the HOLD notice | PASS |
 | 12 | WO-LICENSE-002 scope names the added categories | PASS |
+
+**Update after pass 2:** check 9 now passes. Check 8 now expects two files,
+`review-2027-01-01-pass1.md` and `review-2027-01-01-pass2.md`; both are still
+missing, so it remains a **FAIL**. CI passed at `4f99d1d` (14 of 14 checks).
