@@ -1,0 +1,2 @@
+License: License agreement for matplotlib versions 1.3.0 and later [first line only]
+Classifier: License :: OSI Approved :: Python Software Foundation License

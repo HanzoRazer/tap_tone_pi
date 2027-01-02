@@ -1,0 +1,25 @@
+attrs==26.2.0
+cffi==2.1.1
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.6.0
+packaging==26.4
+pillow==13.0.0
+pycparser==3.13
+pyparsing==3.3.4
+PyQt6==6.12.2
+PyQt6-Qt6==6.12.1
+PyQt6_sip==13.13.2
+pyserial==3.5
+python-dateutil==4.0.0
+referencing==0.37.0
+rpds-py==2026.12.2
+scipy==1.18.1
+sounddevice==0.5.6
+tap-tone-pi @ file:///<local-path>/tap_tone_pi-2.3.0a7-py3-none-any.whl#sha256=a163bb089aa49dee5e59510c847c74f9298e1cf4fa1dc8c573ca74ae53d4448e
+tzdata==2026.6

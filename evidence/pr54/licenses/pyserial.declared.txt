@@ -1,0 +1,2 @@
+License: BSD
+Classifier: License :: OSI Approved :: BSD License

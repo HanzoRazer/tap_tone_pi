@@ -1,0 +1,58 @@
+# WO-LICENSE-003 — Execution Log
+
+**Status: IN_PROGRESS.** Evidence gathered 2027-01-01 on Windows, Python 3.14.0,
+from commit `96b4fff`. No licensing opinion is given here.
+
+| Task | State |
+| --- | --- |
+| 1. Wheel build and inspection | Done |
+| 2. License verification, seven primary dependencies | Done |
+| 3. Expand WO-LICENSE-002 scope | Done |
+| 4. Translate review tags | Blocked in part: the review text is needed to map its Medium findings. Claims in the PR and the order are tagged from evidence |
+| 5. Record the review and residual risk | Blocked: the review text was not supplied and is not on PR #54 |
+| 6. Merge hold | Done: `do-not-merge` label and notice in the PR body. `main` has no branch protection, so nothing technically prevents a merge |
+| Detector seed in `trustworthy-ai-catalog` | Blocked: catalog not located. Entry drafted below |
+
+## Results
+
+- **CONFIRMED:** the wheel has no `analyzer/` files, and no Python file in it
+  imports PyQt6 or PySide6. It does contain the Tkinter GUI, `tap_tone_pi/gui/`.
+- **CONFIRMED:** installing the wheel installs PyQt6, PyQt6-Qt6 and PyQt6_sip.
+- Wheel SHA-256:
+  `a163bb089aa49dee5e59510c847c74f9298e1cf4fa1dc8c573ca74ae53d4448e`
+
+| Package | Disposition |
+| --- | --- |
+| PyQt6 6.12.2 | CONFIRMED |
+| sounddevice 0.5.6 | CONFIRMED (Python package only) |
+| jsonschema 4.26.0 | CONFIRMED |
+| numpy 2.6.0 | NEEDS_COUNSEL |
+| scipy 1.18.1 | NEEDS_COUNSEL |
+| matplotlib 3.11.2 | NEEDS_COUNSEL |
+| pyserial 3.5 | NEEDS_COUNSEL |
+
+`NEEDS_COUNSEL` here means the declared metadata and the distributed file differ,
+or no file was found. It does not assert a licensing problem.
+
+## Departures from the order's commands
+
+- The GUI path is `analyzer/`. `pyproject.toml` does not name it; the path comes
+  from the repository layout. Matching is on the directory, because
+  `tap_tone_pi/rub_buzz/analyzer.py` and
+  `tap_tone_pi/agentic/contracts/analyzer_attention.py` are unrelated.
+- The order looks for `LICENSE` at the top of `.dist-info`. Newer packages keep it
+  in `.dist-info/licenses/`, so that command would have wrongly reported it
+  missing for PyQt6, numpy, sounddevice and jsonschema. Both places were checked.
+- The wheel environment was also used for the license check.
+- The local build path in `wheel_freeze.txt` is replaced with `<local-path>`.
+- Two whitespace hooks in `.pre-commit-config.yaml` skip the saved license files,
+  which must keep their exact bytes to match their recorded hashes.
+
+## Detector seed (instance 1 of 3, detector not built)
+
+- **Class:** a claim about what a built artifact contains, made by reading the
+  configuration meant to produce it.
+- **Required evidence:** build the artifact and inspect it.
+- **Instance 1:** PR #54 said wheels omit the GUI, based on `pyproject.toml`.
+  Building confirmed this for the PyQt6 GUI and showed that a Tkinter GUI ships.
+- **Build the detector when:** two more, unlike instances have been recorded.

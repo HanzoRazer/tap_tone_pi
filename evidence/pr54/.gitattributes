@@ -1,0 +1,2 @@
+# Saved license files are identified by SHA-256 and must keep their exact bytes.
+licenses/*.LICENSE.txt -text -whitespace
