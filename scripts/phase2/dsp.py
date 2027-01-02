@@ -10,7 +10,8 @@ from scipy.signal import csd, welch
 
 # Provenance constants for reproducibility audit trail
 # 1.1.0: coherence and |H| no longer depend on recording level
-DSP_ALGO_VERSION = "1.1.0"
+# 1.2.0: phase sign corrected to roving/reference (1.1.0 and earlier are negated)
+DSP_ALGO_VERSION = "1.2.0"
 DSP_ALGO_ID = "phase2_transfer_coherence"
 
 WindowName = Literal["hann", "hamming", "blackman", "boxcar"]
@@ -75,9 +76,10 @@ def compute_transfer_and_coherence(
         noverlap = nperseg // 2
 
     # Cross-spectrum and autospectra
+    # csd(a, b) is conj(A) * B, so reference goes first for H = roving/reference
     f, Pxy = csd(
-        x_rov,
         x_ref,
+        x_rov,
         fs=fs,
         window=window,
         nperseg=nperseg,
