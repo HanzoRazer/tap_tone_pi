@@ -132,7 +132,7 @@ def _measure(estimator, x, y, fs):
 
 def run_acceptance(
     estimator,
-    levels=(0.1, 0.01),
+    levels=(0.5, 0.1, 0.01, 0.001),
     coh_tol=0.03,
     resp_tol=0.03,
     label="estimator under test",
@@ -173,7 +173,9 @@ def _self_test():
     print("harness self-test (runs before the harness is trusted to judge)")
     print("=" * 70)
 
-    print("\n[1] generator verified against scipy at normal + quiet level:")
+    print(
+        "\n[1] generator verified against scipy across the full sweep (0.5 -> 0.001):"
+    )
     good, _ = run_acceptance(scipy_reference_estimator, label="scipy reference")
     if not good:
         print(
@@ -182,23 +184,55 @@ def _self_test():
         )
         return 2
 
-    print("\n[2] teeth check — a buggy estimator that a single-level test MISSES:")
-    print("    (epsilon sized to read fine at RMS 0.1 and wrong at RMS 0.01 —")
-    print("     the exact signature the existing normal-level tests pass through)")
-    buggy, _ = run_acceptance(
-        _buggy_estimator(epsilon=8e-9), label="buggy (eps in Pxx)"
-    )
+    print("\n[2] teeth — a bug a normal-level-only test MISSES:")
+    print("    (eps in Pxx: reads fine at RMS 0.1, wrong by RMS 0.01 —")
+    print("     the signature the phase-2 coherence bug had)")
+    buggy, _ = run_acceptance(_buggy_estimator(epsilon=8e-9), label="buggy (large eps)")
     if buggy:
-        print(
-            "\nHARNESS BROKEN: the buggy estimator passed. The sweep isn't "
-            "exercising quiet levels hard enough to expose an epsilon. No teeth."
-        )
+        print("\nHARNESS BROKEN: the buggy estimator passed. No teeth.")
         return 2
 
+    print(
+        "\n[3] deep-rung teeth — a loopback-SIZED bug the 0.001 rung exists to catch:"
+    )
+    print("    (a tiny eps reads fine all the way down to 0.01 and only fails at")
+    print(
+        "     0.001 — same signature as the loopback path: ~0.15 where truth is 0.50)"
+    )
+    lb = _buggy_estimator(epsilon=1e-10)
+    slip, _ = run_acceptance(
+        lb, levels=(0.5, 0.1, 0.01), label="loopback-sized, sweep floored at 0.01"
+    )
+    caught_fails, _ = run_acceptance(
+        lb, levels=(0.5, 0.1, 0.01, 0.001), label="loopback-sized, 0.001 rung added"
+    )
+    if not slip:
+        print(
+            "\nHARNESS DEMO INVALID: the loopback-sized bug was already caught at "
+            "0.01, so the 0.001 rung's unique value isn't shown (eps too large)."
+        )
+        return 2
+    if caught_fails:
+        print("\nHARNESS BROKEN: the 0.001 rung did NOT catch the loopback-sized bug.")
+        return 2
+    print(
+        "    -> slips the 0.01-floor sweep (PASS), caught only when 0.001 is added (FAIL)."
+    )
+    print("       That is the rung earning its place.")
+
     print("\n" + "=" * 70)
-    print("RESULT: harness sound — passes a correct estimator, catches a buggy one.")
-    print("Point run_acceptance() at core/dsp.py and scripts/phase2/dsp.py via a")
-    print("small adapter; the fix isn't done until both PASS every level.")
+    print(
+        "RESULT: harness sound — passes a correct estimator at every level, catches a"
+    )
+    print(
+        "normal-miss bug, and the 0.001 rung catches a loopback-sized one a 0.01 floor"
+    )
+    print(
+        "would wave through. Point run_acceptance() at core/dsp.py, scripts/phase2/dsp.py"
+    )
+    print(
+        "AND the loopback path (adapter_example.py); not done until all PASS every level."
+    )
     print("=" * 70)
     return 0
 

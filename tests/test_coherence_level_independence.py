@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from analyzer.analysis.fft import compute_transfer_function
+from tap_tone_pi.calibration.loopback import compute_frequency_response
 from tap_tone_pi.core import dsp as core_dsp
 from tests._util import coherence_harness as harness
 
@@ -35,6 +36,17 @@ def _phase2(x, y, fs):
 def _analyzer(x, y, fs):
     f, h_mag, coh, _ = compute_transfer_function(x, y, fs)
     return f, coh, h_mag
+
+
+def _loopback(x, y, fs):
+    """Loopback reports response only, so coherence is passed through as known.
+
+    Only the response half of the harness verdict is evidence for this path.
+    """
+    f, magnitude_db, _ = compute_frequency_response(
+        x, y, int(fs), harness.NPERSEG, overlap=0.5
+    )
+    return f, np.full(f.shape, harness.TRUE_COHERENCE), 10 ** (magnitude_db / 20)
 
 
 ESTIMATORS = {"core": _core, "phase2": _phase2, "analyzer": _analyzer}
@@ -64,6 +76,21 @@ class TestLevelIndependence:
 
         passed, rows = harness.run_acceptance(as_float32, levels=LEVELS)
         assert passed, rows
+
+    @pytest.mark.parametrize("dtype", [np.float64, np.float32])
+    @pytest.mark.parametrize("rms", LEVELS)
+    def test_loopback_response(self, rms, dtype):
+        def loopback(x, y, fs):
+            return _loopback(x.astype(dtype), y.astype(dtype), fs)
+
+        passed, rows = harness.run_acceptance(loopback, levels=(rms,))
+        assert passed, rows
+
+    def test_loopback_silence_is_finite(self):
+        silence = np.zeros(48000, dtype=np.float32)
+        _, magnitude_db, phase_deg = compute_frequency_response(silence, silence, 48000)
+        assert np.all(np.isfinite(magnitude_db))
+        assert np.all(np.isfinite(phase_deg))
 
     def test_silence_reads_zero(self, estimator):
         silence = np.zeros(48000, dtype=np.float32)
